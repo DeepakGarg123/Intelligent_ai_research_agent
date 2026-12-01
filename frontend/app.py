@@ -53,7 +53,7 @@ if uploaded_files:
         st.write(f"📄 {file.name}")
 
 
-# Process documents and build indexes once
+# Process documents and build indexes
 
 if st.button("Process Documents", disabled=not uploaded_files):
 
@@ -69,7 +69,15 @@ if st.button("Process Documents", disabled=not uploaded_files):
 
         all_documents = []
 
-        with st.spinner("Loading documents..."):
+        processing_stats = {
+            "total_pages": 0,
+            "text_only_pages": 0,
+            "vision_triggered": 0,
+            "vision_success": 0,
+            "vision_failed": 0
+        }
+
+        with st.spinner("Loading documents and extracting content..."):
 
             for index, uploaded_file in enumerate(uploaded_files):
 
@@ -80,7 +88,10 @@ if st.button("Process Documents", disabled=not uploaded_files):
 
                 file_path.write_bytes(uploaded_file.getvalue())
 
-                documents = load_document(str(file_path))
+                documents = load_document(
+                    str(file_path),
+                    stats=processing_stats
+                )
 
                 for document in documents:
                     document.metadata["source"] = uploaded_file.name
@@ -88,14 +99,18 @@ if st.button("Process Documents", disabled=not uploaded_files):
                 all_documents.extend(documents)
 
         if not all_documents:
-            st.error("No readable content found in the uploaded documents.")
+
+            st.error(
+                "No readable content found in the uploaded documents."
+            )
 
         else:
 
-            with st.spinner("Creating chunks..."):
+            with st.spinner("Creating document chunks..."):
                 chunks = split_documents(all_documents)
 
             if not chunks:
+
                 st.error("No text chunks could be created.")
 
             else:
@@ -121,7 +136,7 @@ if st.button("Process Documents", disabled=not uploaded_files):
 
                 st.session_state.chunk_count = len(chunks)
 
-                # Count successful index builds
+                st.session_state.processing_stats = processing_stats
 
                 st.session_state.index_build_count += 1
 
@@ -164,9 +179,44 @@ if "vector_store" in st.session_state:
 
     st.success("Your documents are ready for questions!")
 
+    # Vision extraction statistics
+
+    if "processing_stats" in st.session_state:
+
+        stats = st.session_state.processing_stats
+
+        st.divider()
+        st.subheader("Vision Extraction Summary")
+
+        col1, col2, col3, col4, col5 = st.columns(5)
+
+        col1.metric(
+            "Total PDF Pages",
+            stats["total_pages"]
+        )
+
+        col2.metric(
+            "Text Only",
+            stats["text_only_pages"]
+        )
+
+        col3.metric(
+            "Vision Triggered",
+            stats["vision_triggered"]
+        )
+
+        col4.metric(
+            "Vision Successful",
+            stats["vision_success"]
+        )
+
+        col5.metric(
+            "Vision Failed",
+            stats["vision_failed"]
+        )
+
     st.divider()
     st.header("Ask Questions")
-
 
     # Question input
 
@@ -179,12 +229,11 @@ if "vector_store" in st.session_state:
 
         submitted = st.form_submit_button("Get Answer")
 
-
     if submitted and question.strip():
 
         try:
 
-            with st.spinner("🧐Understanding your question..."):
+            with st.spinner("🧐 Understanding your question..."):
                 route = route_question(question)
 
             st.info(f"Selected retrieval strategy: {route}")
@@ -194,8 +243,6 @@ if "vector_store" in st.session_state:
             if route == "hybrid":
 
                 with st.spinner("Searching existing indexes..."):
-
-                    # Reuse previously created indexes
 
                     vector_store = st.session_state.vector_store
                     bm25_retriever = st.session_state.bm25_retriever
@@ -241,7 +288,6 @@ if "vector_store" in st.session_state:
                         st.write(
                             f"📄 {source['file']} | Page: {source['page']}"
                         )
-
 
             # Full-document retrieval
 

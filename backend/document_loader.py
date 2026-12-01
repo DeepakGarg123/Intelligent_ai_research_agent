@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import pymupdf
@@ -14,25 +15,63 @@ from langchain_community.document_loaders import (
 
 from backend.vision.vision_provider import extract_text_from_image
 
+
 MIN_TEXT_CHARACTERS = 100
+MIN_IMAGE_COVERAGE = 0.20
 
 
-def load_pdf_with_vision(file_path):
+def should_use_vision(page, extracted_text):
+    images = page.get_image_info()
 
+    if len(extracted_text) < MIN_TEXT_CHARACTERS:
+        return True
+
+    page_area = page.rect.width * page.rect.height
+
+    for image in images:
+        bbox = image.get("bbox")
+
+        if not bbox:
+            continue
+
+        image_area = (
+            (bbox[2] - bbox[0])
+            * (bbox[3] - bbox[1])
+        )
+
+        if image_area / page_area >= MIN_IMAGE_COVERAGE:
+            return True
+
+    return False
+
+
+def load_pdf_with_vision(file_path, stats=None):
     documents = []
 
+    if stats is None:
+        stats = {
+            "total_pages": 0,
+            "text_only_pages": 0,
+            "vision_triggered": 0,
+            "vision_success": 0,
+            "vision_failed": 0
+        }
+
     pdf = pymupdf.open(file_path)
+    stats["total_pages"] += len(pdf)
 
     try:
         for page_number, page in enumerate(pdf):
 
             extracted_text = page.get_text("text").strip()
 
-            if len(extracted_text) < MIN_TEXT_CHARACTERS:
+            if should_use_vision(page, extracted_text):
+
+                stats["vision_triggered"] += 1
 
                 print(
                     f"Page {page_number + 1}: "
-                    "Insufficient text. Trying Vision..."
+                    "Vision extraction triggered."
                 )
 
                 pixmap = page.get_pixmap(
@@ -48,40 +87,36 @@ def load_pdf_with_vision(file_path):
                         mime_type="image/png"
                     )
 
+                    if not vision_text or not vision_text.strip():
+                        raise ValueError(
+                            "Vision returned empty text."
+                        )
+
+                    extracted_text = vision_text.strip()
+                    stats["vision_success"] += 1
+
                     print(
                         f"Page {page_number + 1}: "
                         "Vision extraction successful."
                     )
 
-                    if extracted_text:
-                        extracted_text = (
-                            vision_text
-                            + "\n\nAdditional PDF text layer:\n"
-                            + extracted_text
-                        )
-                    else:
-                        extracted_text = vision_text
-
                 except Exception as error:
-
-                    if not extracted_text:
-                        raise RuntimeError(
-                            f"Vision extraction failed on "
-                            f"page {page_number + 1}: {error}"
-                        ) from error
+                    stats["vision_failed"] += 1
 
                     print(
-                        f"Vision failed on page {page_number + 1}: "
-                        f"{error}"
+                        f"Page {page_number + 1}: "
+                        f"Vision failed: {error}"
                     )
 
-            if extracted_text:
+            else:
+                stats["text_only_pages"] += 1
 
+            if extracted_text:
                 documents.append(
                     Document(
                         page_content=extracted_text,
                         metadata={
-                            "source": file_path.name,
+                            "source": Path(file_path).name,
                             "page": page_number
                         }
                     )
@@ -93,8 +128,7 @@ def load_pdf_with_vision(file_path):
     return documents
 
 
-def load_document(file_path):
-
+def load_document(file_path, stats=None):
     file_path = Path(file_path)
 
     if not file_path.exists():
@@ -110,7 +144,7 @@ def load_document(file_path):
     extension = file_path.suffix.lower()
 
     if extension == ".pdf":
-        return load_pdf_with_vision(file_path)
+        return load_pdf_with_vision(file_path, stats)
 
     file_path = str(file_path)
 
@@ -137,6 +171,4 @@ def load_document(file_path):
             f"Unsupported file format: {extension}"
         )
 
-    documents = loader.load()
-
-    return documents
+    return loader.load()
