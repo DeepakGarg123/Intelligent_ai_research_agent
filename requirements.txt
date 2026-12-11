@@ -1,38 +1,59 @@
 
+# -------------------------------
+# Streamlit Frontend
+# -------------------------------
 streamlit
 
-# Core libraries
-PyMuPDF
-pandas
-numpy
-Pillow
-python-docx
-python-pptx
-openpyxl
-requests
-python-dotenv
-
-# LangChain
+# -------------------------------
+# LangChain Core and Integrations
+# -------------------------------
 langchain
-langchain-community
 langchain-core
+langchain-community
+langchain-text-splitters
 langchain-huggingface
 langchain-google-genai
+langchain-groq
 langchain-ollama
 
-# Vector search and embeddings
+# -------------------------------
+# Vector Database and Embeddings
+# -------------------------------
 faiss-cpu
 sentence-transformers
+
+# -------------------------------
+# Hybrid Search
+# -------------------------------
 rank-bm25
 
-# AI providers
+# -------------------------------
+# Document Processing
+# -------------------------------
+PyMuPDF
+python-docx
+docx2txt
+python-pptx
+openpyxl
+unstructured
+pandas
+numpy
+
+# -------------------------------
+# Vision / OCR / AI Providers
+# -------------------------------
 google-genai
 google-generativeai
 groq
+Pillow
 
-# Search
+# -------------------------------
+# Web Search
+# -------------------------------
 tavily-python
+requests
 
-# Document loaders
-docx2txt
-unstructured
+# -------------------------------
+# Environment Variables
+# -------------------------------
+python-dotenv
