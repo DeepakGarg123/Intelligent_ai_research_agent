@@ -42,20 +42,34 @@ if "index_build_count" not in st.session_state:
     st.session_state.index_build_count = 0
 
 
-# Document upload
 
-uploaded_files = st.file_uploader(
-    "Upload your documents",
-    type=["pdf", "docx", "pptx", "xlsx", "csv", "txt", "md"],
-    accept_multiple_files=True
+# -----------------------------------------
+# DOCUMENT UPLOAD
+# -----------------------------------------
+
+st.markdown("### 📂 Upload Your Documents")
+
+st.caption(
+    "Drag and drop your files below, or click Browse files to select documents."
 )
 
+uploaded_files = st.file_uploader(
+    "Drop your documents here",
+    type=["pdf", "docx", "pptx", "xlsx", "csv", "txt", "md"],
+    accept_multiple_files=True,
+    help="Supported formats: PDF, DOCX, PPTX, XLSX, CSV and TXT.",
+)
 
 if uploaded_files:
 
-    st.write("### Selected documents")
+    st.success(
+        f"{len(uploaded_files)} document(s) uploaded successfully!"
+    )
+
+    st.write("### Selected Documents")
 
     for file in uploaded_files:
+
         st.write(f"📄 {file.name}")
 
 
