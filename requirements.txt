@@ -1,5 +1,7 @@
 
 streamlit
+
+# Core libraries
 PyMuPDF
 pandas
 numpy
@@ -10,13 +12,26 @@ openpyxl
 requests
 python-dotenv
 
+# LangChain
 langchain
 langchain-community
+langchain-core
 langchain-huggingface
 langchain-google-genai
 
+# Vector search and embeddings
 faiss-cpu
 sentence-transformers
 rank-bm25
-tavily-python
+
+# AI providers
+google-genai
 google-generativeai
+groq
+
+# Search
+tavily-python
+
+# Document loaders
+docx2txt
+unstructured
