@@ -35,6 +35,7 @@ python-docx
 docx2txt
 python-pptx
 openpyxl
+xlrd>=2.0.1
 unstructured
 pandas
 numpy
