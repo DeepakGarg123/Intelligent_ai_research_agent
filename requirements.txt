@@ -37,7 +37,6 @@ python-pptx
 openpyxl
 xlrd>=2.0.1
 msoffcrypto-tool>=5.4.2
-unstructured
 pandas
 numpy
 
