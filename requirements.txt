@@ -20,7 +20,7 @@ langchain-ollama
 # Vector Database and Embeddings
 # -------------------------------
 faiss-cpu
-fastembed
+fastembed>=0.2.0
 
 # -------------------------------
 # Hybrid Search
