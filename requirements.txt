@@ -1,35 +1,24 @@
-
-# -------------------------------
 # Streamlit Frontend
-# -------------------------------
 streamlit
 
-# -------------------------------
 # LangChain Core and Integrations
-# -------------------------------
-langchain
-langchain-core
-langchain-community
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.20
 langchain-text-splitters
-langchain-huggingface
 langchain-google-genai
 langchain-groq
 langchain-ollama
 
-# -------------------------------
 # Vector Database and Embeddings
-# -------------------------------
 faiss-cpu
-fastembed>=0.2.0
+fastembed>=0.4.2
+onnxruntime>=1.17.0
 
-# -------------------------------
 # Hybrid Search
-# -------------------------------
 rank-bm25
 
-# -------------------------------
 # Document Processing
-# -------------------------------
 PyMuPDF
 python-docx
 docx2txt
@@ -40,21 +29,14 @@ msoffcrypto-tool>=5.4.2
 pandas
 numpy
 
-# -------------------------------
 # Vision / OCR / AI Providers
-# -------------------------------
 google-genai
-google-generativeai
 groq
 Pillow
 
-# -------------------------------
 # Web Search
-# -------------------------------
 tavily-python
 requests
 
-# -------------------------------
 # Environment Variables
-# -------------------------------
 python-dotenv
